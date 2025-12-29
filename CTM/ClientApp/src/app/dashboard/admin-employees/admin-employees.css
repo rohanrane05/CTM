@@ -1,0 +1,12 @@
+@import '../admin-dashboard/admin-dashboard.css';
+
+.status-active {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.status-inactive {
+  background: #fee2e2;
+  color: #991b1b;
+}
+

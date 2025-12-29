@@ -1,0 +1,115 @@
+<div class="profile-container">
+  <div class="profile-wrapper">
+    <!-- Sidebar -->
+    <aside class="profile-sidebar">
+      <div class="sidebar-header">
+        <div class="logo-container">
+          <div class="logo-square"></div>
+          <span class="logo-text">CQM</span>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <a [routerLink]="getDashboardRoute()" class="nav-item">
+          <i class="fas fa-arrow-left"></i>
+          <span>Back to Dashboard</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="profile-main">
+      <div class="profile-content">
+        <h1 class="profile-title">Profile Settings</h1>
+
+        <!-- Avatar Section -->
+        <div class="profile-section">
+          <h2>Profile Picture</h2>
+          <div class="avatar-section">
+            <div class="avatar-preview">
+              <img *ngIf="previewUrl" [src]="previewUrl" alt="Profile">
+              <div *ngIf="!previewUrl" class="avatar-placeholder">
+                <i class="fas fa-user"></i>
+              </div>
+            </div>
+            <div class="avatar-actions">
+              <input 
+                type="file" 
+                id="avatarInput" 
+                accept="image/*" 
+                (change)="onFileSelected($event)"
+                style="display: none;">
+              <label for="avatarInput" class="btn-upload">
+                <i class="fas fa-upload"></i>
+                Choose Image
+              </label>
+              <button 
+                *ngIf="selectedFile" 
+                class="btn-save-avatar" 
+                (click)="uploadAvatar()"
+                [disabled]="isUploading">
+                <span *ngIf="!isUploading">Upload</span>
+                <span *ngIf="isUploading">Uploading...</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Profile Form -->
+        <div class="profile-section">
+          <h2>Personal Information</h2>
+          <form (ngSubmit)="saveProfile()" class="profile-form">
+            <div class="form-group">
+              <label for="fullName">Full Name</label>
+              <input 
+                type="text" 
+                id="fullName" 
+                class="form-control" 
+                [(ngModel)]="profileData.fullName" 
+                name="fullName"
+                required>
+            </div>
+
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input 
+                type="email" 
+                id="email" 
+                class="form-control" 
+                [(ngModel)]="profileData.email" 
+                name="email"
+                required>
+            </div>
+
+            <div class="form-group" *ngIf="user?.role === 'Client'">
+              <label for="companyName">Company Name</label>
+              <input 
+                type="text" 
+                id="companyName" 
+                class="form-control" 
+                [(ngModel)]="profileData.companyName" 
+                name="companyName">
+            </div>
+
+            <div class="form-group" *ngIf="user?.role === 'Employee'">
+              <label for="department">Department</label>
+              <input 
+                type="text" 
+                id="department" 
+                class="form-control" 
+                [(ngModel)]="profileData.department" 
+                name="department">
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn-primary" [disabled]="isSaving">
+                <span *ngIf="!isSaving">Save Changes</span>
+                <span *ngIf="isSaving">Saving...</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+

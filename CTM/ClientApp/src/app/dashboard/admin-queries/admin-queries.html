@@ -1,0 +1,138 @@
+<div class="admin-portal">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-container">
+        <div class="logo-square"></div>
+        <span class="logo-text">CQM Global Portal</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item" routerLink="/admin-dashboard">
+        <i class="fas fa-th-large"></i>
+        <span>Dashboard</span>
+      </a>
+      <a class="nav-item active" routerLink="/admin/queries">
+        <i class="fas fa-list"></i>
+        <span>Queries</span>
+      </a>
+      <a class="nav-item" routerLink="/admin/employees">
+        <i class="fas fa-users"></i>
+        <span>Employees</span>
+      </a>
+      <a class="nav-item" routerLink="/admin/clients">
+        <i class="fas fa-briefcase"></i>
+        <span>Clients</span>
+      </a>
+      <a class="nav-item" routerLink="/admin/settings">
+        <i class="fas fa-cog"></i>
+        <span>Settings</span>
+      </a>
+      <a class="nav-item" routerLink="/profile">
+        <i class="fas fa-user"></i>
+        <span>Profile</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <a class="nav-item" (click)="authService.logout()">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Log Out</span>
+      </a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="top-header">
+      <div class="header-left">
+        <h1>All Queries</h1>
+      </div>
+      <div class="header-center">
+        <div class="search-bar">
+          <i class="fas fa-search"></i>
+          <input type="text" placeholder="Search queries..." [(ngModel)]="searchQuery">
+        </div>
+      </div>
+    </header>
+
+    <div class="dashboard-content" *ngIf="!isLoading">
+      <div class="filters-bar">
+        <select class="filter-select" [(ngModel)]="statusFilter">
+          <option value="">All Status</option>
+          <option value="Open">Open</option>
+          <option value="InProgress">In Progress</option>
+          <option value="Resolved">Resolved</option>
+          <option value="Closed">Closed</option>
+        </select>
+        <select class="filter-select" [(ngModel)]="priorityFilter">
+          <option value="">All Priority</option>
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+      </div>
+
+      <div class="table-card">
+        <table class="queries-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Subject</th>
+              <th>Client</th>
+              <th>Status</th>
+              <th>Priority</th>
+              <th>Assigned To</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let ticket of filteredTickets">
+              <td>{{ ticket.tokenId || '#' + ticket.id }}</td>
+              <td>{{ ticket.subject }}</td>
+              <td>{{ ticket.client?.fullName || ticket.client?.companyName || 'Unknown' }}</td>
+              <td><span class="status-badge" [ngClass]="getStatusClass(ticket.status)">{{ ticket.status }}</span></td>
+              <td><span class="priority-badge" [ngClass]="getPriorityClass(ticket.priority)">{{ ticket.priority }}</span></td>
+              <td>{{ ticket.assignedTo?.fullName || 'Unassigned' }}</td>
+              <td>{{ ticket.createdAt | date:'short' }}</td>
+              <td>
+                <button class="btn-assign" (click)="assignTicket(ticket)">Assign</button>
+                <button class="btn-view" (click)="viewTicket(ticket)">View</button>
+              </td>
+            </tr>
+            <tr *ngIf="filteredTickets.length === 0">
+              <td colspan="8" class="no-data">No queries found</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <app-loading-spinner *ngIf="isLoading" [overlay]="true" message="Loading queries..."></app-loading-spinner>
+  </main>
+</div>
+
+<!-- Assign Modal -->
+<div class="modal-backdrop" *ngIf="showAssignModal" (click)="closeAssignModal()"></div>
+<div class="modal" *ngIf="showAssignModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Assign Query</h3>
+      <button class="modal-close" (click)="closeAssignModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Assign To Employee</label>
+        <select class="form-control" [(ngModel)]="selectedEmployeeId">
+          <option [ngValue]="null">-- Unassigned --</option>
+          <option *ngFor="let emp of employees" [ngValue]="emp.id">{{ emp.fullName }}</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="closeAssignModal()">Cancel</button>
+      <button class="btn-primary" (click)="confirmAssign()">Assign</button>
+    </div>
+  </div>
+</div>
+
+<app-ticket-detail-modal [ticket]="selectedTicket" (close)="closeTicketDetail()"></app-ticket-detail-modal>
+

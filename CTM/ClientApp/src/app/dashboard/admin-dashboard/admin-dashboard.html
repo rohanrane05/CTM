@@ -1,0 +1,315 @@
+<div class="admin-portal">
+  <!-- Left Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-container">
+        <div class="logo-square"></div>
+        <span class="logo-text">CQM Global Portal</span>
+      </div>
+    </div>
+    
+    <nav class="sidebar-nav">
+      <a class="nav-item active" routerLink="/admin-dashboard" routerLinkActive="active">
+        <i class="fas fa-th-large"></i>
+        <span>Dashboard</span>
+      </a>
+      <a class="nav-item" routerLink="/admin/queries" routerLinkActive="active">
+        <i class="fas fa-list"></i>
+        <span>Queries</span>
+      </a>
+      <a class="nav-item" routerLink="/admin/employees" routerLinkActive="active">
+        <i class="fas fa-users"></i>
+        <span>Employees</span>
+      </a>
+      <a class="nav-item" routerLink="/admin/clients" routerLinkActive="active">
+        <i class="fas fa-briefcase"></i>
+        <span>Clients</span>
+      </a>
+      <a class="nav-item" routerLink="/admin/settings" routerLinkActive="active">
+        <i class="fas fa-cog"></i>
+        <span>Settings</span>
+      </a>
+      <a class="nav-item" routerLink="/profile" routerLinkActive="active">
+        <i class="fas fa-user"></i>
+        <span>Profile</span>
+      </a>
+    </nav>
+    
+    <div class="sidebar-footer">
+      <a class="nav-item" (click)="logout()">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Log Out</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="header-left">
+        <h1>Global Overview</h1>
+      </div>
+      <div class="header-center">
+        <div class="search-bar">
+          <i class="fas fa-search"></i>
+          <input type="text" placeholder="Search ticket ID or client..." [(ngModel)]="searchQuery" (input)="onSearch()">
+        </div>
+      </div>
+      <div class="header-right">
+        <button class="theme-toggle" (click)="toggleTheme()" title="Toggle Theme">
+          <i class="fas fa-adjust"></i>
+        </button>
+        <button class="btn-quick-add" (click)="openQuickAddModal()">
+          <i class="fas fa-plus"></i>
+          Quick Add Query
+        </button>
+        <button class="btn-icon">
+          <i class="fas fa-bell"></i>
+        </button>
+        <button class="btn-icon">
+          <i class="fas fa-envelope"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Dashboard Content -->
+    <div class="dashboard-content" *ngIf="!isLoading && tickets.length >= 0">
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon requests">
+            <i class="fas fa-desktop"></i>
+          </div>
+          <div class="kpi-content">
+            <div class="kpi-value">{{ stats.requestsReceived }}</div>
+            <div class="kpi-label">Requests Received</div>
+            <div class="kpi-change positive">
+              <i class="fas fa-arrow-up"></i>
+              <span>12%</span>
+              <span class="kpi-subtext">vs. last month</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="kpi-card">
+          <div class="kpi-icon solved">
+            <i class="fas fa-check-circle"></i>
+          </div>
+          <div class="kpi-content">
+            <div class="kpi-value">{{ stats.requestsSolved }}</div>
+            <div class="kpi-label">Requests Solved</div>
+            <div class="kpi-change positive">
+              <i class="fas fa-arrow-up"></i>
+              <span>5%</span>
+              <span class="kpi-subtext">vs. last month</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="kpi-card">
+          <div class="kpi-icon pending">
+            <i class="fas fa-folder"></i>
+          </div>
+          <div class="kpi-content">
+            <div class="kpi-value">{{ stats.pendingAssignment }}</div>
+            <div class="kpi-label">Pending Assignment</div>
+            <div class="kpi-change negative">
+              <i class="fas fa-arrow-down"></i>
+              <span>2%</span>
+              <span class="kpi-subtext">Current active queue</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="kpi-card">
+          <div class="kpi-icon resolution">
+            <i class="fas fa-clock"></i>
+          </div>
+          <div class="kpi-content">
+            <div class="kpi-value">{{ stats.avgResolutionTime }}</div>
+            <div class="kpi-label">Avg Resolution Time</div>
+            <div class="kpi-change positive">
+              <i class="fas fa-arrow-down"></i>
+              <span>-15m</span>
+              <span class="kpi-subtext">vs. last month</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts and Tables Row -->
+      <div class="charts-row">
+        <!-- Performance Trends Chart -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <h3>Performance Trends</h3>
+            <p>Received vs. Solved requests (30 Days)</p>
+          </div>
+          <div class="chart-container">
+            <canvas #performanceChart></canvas>
+          </div>
+        </div>
+
+        <!-- Top Performers -->
+        <div class="performers-card">
+          <div class="chart-header">
+            <h3>Top Performers</h3>
+            <p>Daily Resolution Counts</p>
+          </div>
+          <div class="performers-list">
+            <div class="performer-item" *ngFor="let performer of topPerformers">
+              <div class="performer-avatar">
+                <img [src]="performer.avatarUrl || 'https://ui-avatars.com/api/?name=' + performer.name" [alt]="performer.name">
+              </div>
+              <div class="performer-info">
+                <div class="performer-name">{{ performer.name }}</div>
+                <div class="performer-stats">
+                  <span class="daily-count">{{ performer.dailyCount }}</span>
+                  <span class="performer-label">Today</span>
+                  <span class="total-count">Total: {{ performer.totalCount }}</span>
+                </div>
+                <div class="performer-progress">
+                  <div class="progress-bar" [style.width.%]="(performer.dailyCount / 20) * 100"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <a class="view-leaderboard" href="#">View Full Leaderboard</a>
+        </div>
+      </div>
+
+      <!-- Unassigned Queries Table -->
+      <div class="unassigned-queries-card">
+        <div class="card-header-row">
+          <div class="card-header-left">
+            <h3>Unassigned Queries</h3>
+            <p>Manage and assign incoming tickets</p>
+          </div>
+          <div class="card-header-right">
+            <button class="btn-filter" (click)="openFilterModal()">
+              <i class="fas fa-filter"></i>
+              Filter
+            </button>
+            <button class="btn-sort" (click)="openSortModal()">
+              <i class="fas fa-sort"></i>
+              Sort
+            </button>
+          </div>
+        </div>
+        <div class="table-container">
+          <table class="queries-table">
+            <thead>
+              <tr>
+                <th>TICKET ID</th>
+                <th>SUBJECT</th>
+                <th>CLIENT</th>
+                <th>TIME ELAPSED</th>
+                <th>PRIORITY</th>
+                <th>ACTION</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let ticket of unassignedTickets">
+                <td class="ticket-id">{{ ticket.tokenId || '#' + ticket.id }}</td>
+                <td class="ticket-subject">{{ ticket.subject }}</td>
+                <td class="ticket-client">
+                  <div class="client-info">
+                    <div class="client-logo">{{ getClientInitial(ticket) }}</div>
+                    <span>{{ getClientName(ticket) }}</span>
+                  </div>
+                </td>
+                <td class="time-elapsed">{{ getTimeElapsed(ticket.createdAt) }}</td>
+                <td>
+                  <span class="priority-badge" [ngClass]="getPriorityClass(ticket.priority)">
+                    {{ ticket.priority || 'Medium' }}
+                  </span>
+                </td>
+                <td>
+                  <button class="btn-assign" (click)="assignTicket(ticket)">
+                    Assign
+                  </button>
+                </td>
+              </tr>
+              <tr *ngIf="unassignedTickets.length === 0">
+                <td colspan="6" class="no-data">No unassigned queries</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <app-loading-spinner *ngIf="isLoading" [overlay]="true" message="Loading dashboard data..."></app-loading-spinner>
+  </main>
+</div>
+
+<!-- Assign Modal -->
+<div class="modal-backdrop" *ngIf="showAssignModal" (click)="closeAssignModal()"></div>
+<div class="modal" *ngIf="showAssignModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Assign Ticket {{ selectedTicket?.tokenId || '#' + selectedTicket?.id }}</h3>
+      <button class="modal-close" (click)="closeAssignModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Assign To Employee</label>
+        <select class="form-control" [(ngModel)]="selectedEmployeeId" name="employeeSelect">
+          <option [ngValue]="null">-- Unassigned --</option>
+          <option *ngFor="let emp of employees" [ngValue]="emp.id">
+            {{ emp.fullName || emp.username }}
+          </option>
+        </select>
+        <p *ngIf="employees.length === 0" style="color: #f59e0b; font-size: 12px; margin-top: 8px;">
+          No employees available. Please create employees first.
+        </p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="closeAssignModal()">Cancel</button>
+      <button class="btn-primary" (click)="confirmAssign()">Assign</button>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Add Query Modal -->
+<div class="modal-backdrop" *ngIf="showQuickAddModal" (click)="closeQuickAddModal()"></div>
+<div class="modal" *ngIf="showQuickAddModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Quick Add Query</h3>
+      <button class="modal-close" (click)="closeQuickAddModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Subject</label>
+        <input type="text" class="form-control" [(ngModel)]="quickAddSubject" placeholder="Enter subject">
+      </div>
+      <div class="form-group">
+        <label>Client</label>
+        <select class="form-control" [(ngModel)]="quickAddClientId">
+          <option [ngValue]="null">Select Client</option>
+          <option *ngFor="let client of clients" [ngValue]="client.id">{{ client.fullName || client.companyName }}</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Priority</label>
+        <select class="form-control" [(ngModel)]="quickAddPriority">
+          <option value="Low">Low</option>
+          <option value="Medium">Medium</option>
+          <option value="High">High</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="closeQuickAddModal()">Cancel</button>
+      <button class="btn-primary" (click)="confirmQuickAdd()">Add Query</button>
+    </div>
+  </div>
+</div>

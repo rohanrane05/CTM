@@ -1,0 +1,60 @@
+<div class="modal-backdrop fade show" *ngIf="ticket"></div>
+<div class="modal fade show d-block" tabindex="-1" *ngIf="ticket">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="fas fa-ticket-alt me-2"></i>Ticket #{{ ticket.id }}
+        </h5>
+        <button type="button" class="btn-close" (click)="onClose()"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row mb-3">
+          <div class="col-md-8">
+            <h4>{{ ticket.subject }}</h4>
+          </div>
+          <div class="col-md-4 text-end">
+            <span class="badge me-1" [ngClass]="{
+              'bg-success': ticket.priority === 'Low',
+              'bg-warning text-dark': ticket.priority === 'Medium',
+              'bg-danger': ticket.priority === 'High'
+            }">{{ ticket.priority }} Priority</span>
+            
+            <span class="badge" [ngClass]="{
+              'bg-secondary': ticket.status === 'Open',
+              'bg-primary': ticket.status === 'InProgress',
+              'bg-success': ticket.status === 'Resolved',
+              'bg-dark': ticket.status === 'Closed'
+            }">{{ ticket.status }}</span>
+          </div>
+        </div>
+
+        <div class="card mb-3">
+          <div class="card-header bg-light">Description</div>
+          <div class="card-body">
+            <p class="card-text">{{ ticket.description }}</p>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6">
+            <ul class="list-group list-group-flush">
+              <li class="list-group-item"><strong>Client:</strong> {{ ticket.client?.fullName || 'Unknown' }}</li>
+              <li class="list-group-item"><strong>Created:</strong> {{ ticket.createdAt | date:'medium' }}</li>
+            </ul>
+          </div>
+          <div class="col-md-6">
+            <ul class="list-group list-group-flush">
+              <li class="list-group-item"><strong>Assigned To:</strong> {{ ticket.assignedTo?.fullName || 'Unassigned' }}</li>
+              <li class="list-group-item" *ngIf="ticket.resolvedAt"><strong>Resolved:</strong> {{ ticket.resolvedAt | date:'medium' }}</li>
+              <li class="list-group-item" *ngIf="ticket.resolvedBy"><strong>Resolved By:</strong> {{ ticket.resolvedBy.fullName || 'Unknown' }}</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="onClose()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>

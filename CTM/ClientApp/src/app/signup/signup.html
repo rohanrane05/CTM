@@ -1,0 +1,151 @@
+<div class="signup-container">
+  <div class="signup-wrapper">
+    <!-- Left Panel - Promotional -->
+    <div class="signup-left-panel">
+      <div class="signup-brand">
+        <div class="brand-logo">
+          <div class="logo-square"></div>
+          <span class="logo-text">CQM</span>
+        </div>
+      </div>
+      
+      <div class="signup-content">
+        <h1 class="signup-headline">Join CQM Today</h1>
+        <p class="signup-description">
+          Create your account and start managing queries efficiently. Get access to powerful tools and streamline your workflow.
+        </p>
+      </div>
+    </div>
+
+    <!-- Right Panel - Signup Form -->
+    <div class="signup-right-panel">
+      <div class="signup-form-container">
+        <h2 class="signup-title">Create Account</h2>
+        <p class="signup-subtitle">Fill in your details to get started.</p>
+
+        <form (ngSubmit)="signup()" class="signup-form">
+          <div class="form-group">
+            <label for="fullName" class="form-label">Full Name *</label>
+            <div class="input-wrapper">
+              <i class="fas fa-user input-icon"></i>
+              <input 
+                type="text" 
+                id="fullName" 
+                class="form-input" 
+                placeholder="John Doe"
+                [(ngModel)]="signupData.fullName" 
+                name="fullName" 
+                required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="email" class="form-label">Email *</label>
+            <div class="input-wrapper">
+              <i class="fas fa-envelope input-icon"></i>
+              <input 
+                type="email" 
+                id="email" 
+                class="form-input" 
+                placeholder="name@company.com"
+                [(ngModel)]="signupData.email" 
+                name="email" 
+                required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="username" class="form-label">Username *</label>
+            <div class="input-wrapper">
+              <i class="fas fa-user-circle input-icon"></i>
+              <input 
+                type="text" 
+                id="username" 
+                class="form-input" 
+                placeholder="johndoe"
+                [(ngModel)]="signupData.username" 
+                name="username" 
+                required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="role" class="form-label">Account Type *</label>
+            <div class="input-wrapper">
+              <i class="fas fa-briefcase input-icon"></i>
+              <select 
+                id="role" 
+                class="form-input" 
+                [(ngModel)]="signupData.role" 
+                name="role" 
+                required>
+                <option value="Client">Client</option>
+                <option value="Employee">Employee</option>
+                <option value="Admin">Admin</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group" *ngIf="signupData.role === 'Client'">
+            <label for="companyName" class="form-label">Company Name</label>
+            <div class="input-wrapper">
+              <i class="fas fa-building input-icon"></i>
+              <input 
+                type="text" 
+                id="companyName" 
+                class="form-input" 
+                placeholder="Acme Corp"
+                [(ngModel)]="signupData.companyName" 
+                name="companyName">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="password" class="form-label">Password *</label>
+            <div class="input-wrapper">
+              <i class="fas fa-lock input-icon"></i>
+              <input 
+                type="password" 
+                id="password" 
+                class="form-input" 
+                placeholder="••••••••"
+                [(ngModel)]="signupData.password" 
+                name="password" 
+                required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="confirmPassword" class="form-label">Confirm Password *</label>
+            <div class="input-wrapper">
+              <i class="fas fa-lock input-icon"></i>
+              <input 
+                type="password" 
+                id="confirmPassword" 
+                class="form-input" 
+                placeholder="••••••••"
+                [(ngModel)]="signupData.confirmPassword" 
+                name="confirmPassword" 
+                required>
+            </div>
+          </div>
+
+          <div class="error-message" *ngIf="error">
+            <i class="fas fa-exclamation-circle"></i>
+            {{ error }}
+          </div>
+
+          <button type="submit" class="signup-button" [disabled]="isLoading">
+            <span *ngIf="!isLoading">Create Account</span>
+            <span *ngIf="isLoading" class="spinner-small"></span>
+          </button>
+          
+          <div class="login-link">
+            <p>Already have an account? <a routerLink="/login">Sign in</a></p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+

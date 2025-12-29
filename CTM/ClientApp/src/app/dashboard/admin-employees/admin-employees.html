@@ -1,0 +1,124 @@
+<div class="admin-portal">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-container">
+        <div class="logo-square"></div>
+        <span class="logo-text">CQM Global Portal</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item" routerLink="/admin-dashboard">
+        <i class="fas fa-th-large"></i>
+        <span>Dashboard</span>
+      </a>
+      <a class="nav-item" routerLink="/admin/queries">
+        <i class="fas fa-list"></i>
+        <span>Queries</span>
+      </a>
+      <a class="nav-item active" routerLink="/admin/employees">
+        <i class="fas fa-users"></i>
+        <span>Employees</span>
+      </a>
+      <a class="nav-item" routerLink="/admin/clients">
+        <i class="fas fa-briefcase"></i>
+        <span>Clients</span>
+      </a>
+      <a class="nav-item" routerLink="/admin/settings">
+        <i class="fas fa-cog"></i>
+        <span>Settings</span>
+      </a>
+      <a class="nav-item" routerLink="/profile">
+        <i class="fas fa-user"></i>
+        <span>Profile</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <a class="nav-item" (click)="authService.logout()">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Log Out</span>
+      </a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="top-header">
+      <div class="header-left">
+        <h1>Employees</h1>
+      </div>
+      <div class="header-right">
+        <button class="btn-quick-add" (click)="openCreateModal()">
+          <i class="fas fa-plus"></i>
+          Add Employee
+        </button>
+      </div>
+    </header>
+
+    <div class="dashboard-content" *ngIf="!isLoading">
+      <div class="table-card">
+        <table class="queries-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Department</th>
+              <th>Username</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let emp of employees">
+              <td>{{ emp.fullName }}</td>
+              <td>{{ emp.email }}</td>
+              <td>{{ emp.department || 'N/A' }}</td>
+              <td>{{ emp.username }}</td>
+              <td><span class="status-badge" [ngClass]="emp.isActive ? 'status-active' : 'status-inactive'">{{ emp.isActive ? 'Active' : 'Inactive' }}</span></td>
+            </tr>
+            <tr *ngIf="employees.length === 0">
+              <td colspan="5" class="no-data">No employees found</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <app-loading-spinner *ngIf="isLoading" [overlay]="true" message="Loading employees..."></app-loading-spinner>
+  </main>
+</div>
+
+<!-- Create Employee Modal -->
+<div class="modal-backdrop" *ngIf="showCreateModal" (click)="closeCreateModal()"></div>
+<div class="modal" *ngIf="showCreateModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Create New Employee</h3>
+      <button class="modal-close" (click)="closeCreateModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Full Name *</label>
+        <input type="text" class="form-control" [(ngModel)]="newEmployee.fullName" required>
+      </div>
+      <div class="form-group">
+        <label>Email *</label>
+        <input type="email" class="form-control" [(ngModel)]="newEmployee.email" required>
+      </div>
+      <div class="form-group">
+        <label>Username *</label>
+        <input type="text" class="form-control" [(ngModel)]="newEmployee.username" required>
+      </div>
+      <div class="form-group">
+        <label>Password *</label>
+        <input type="password" class="form-control" [(ngModel)]="newEmployee.password" required>
+      </div>
+      <div class="form-group">
+        <label>Department</label>
+        <input type="text" class="form-control" [(ngModel)]="newEmployee.department">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="closeCreateModal()">Cancel</button>
+      <button class="btn-primary" (click)="createEmployee()">Create Employee</button>
+    </div>
+  </div>
+</div>
+

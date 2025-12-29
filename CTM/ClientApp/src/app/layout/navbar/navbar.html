@@ -1,0 +1,56 @@
+<nav class="navbar">
+  <div class="navbar-brand">
+    <a routerLink="/">CTM</a>
+  </div>
+
+  <div class="navbar-toggle" (click)="toggleMenu()">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+
+  <div class="navbar-menu" [class.active]="isMenuOpen">
+    <ng-container *ngIf="authService.currentUser$ | async as user; else loginLinks">
+      <!-- Admin Links -->
+      <ng-container *ngIf="user.role === 'Admin'">
+        <a routerLink="/admin-dashboard" routerLinkActive="active">Dashboard</a>
+        <a routerLink="/admin/employees" routerLinkActive="active">Employees</a>
+        <a routerLink="/admin/clients" routerLinkActive="active">Clients</a>
+      </ng-container>
+
+      <!-- Employee Links -->
+      <ng-container *ngIf="user.role === 'Employee'">
+        <a routerLink="/employee-dashboard" routerLinkActive="active">Dashboard</a>
+        <a routerLink="/employee/team-queue" routerLinkActive="active">Team Queue</a>
+        <a routerLink="/employee/schedule" routerLinkActive="active">Schedule</a>
+      </ng-container>
+
+      <!-- Client Links -->
+      <ng-container *ngIf="user.role === 'Client'">
+        <a routerLink="/client-dashboard" routerLinkActive="active">Dashboard</a>
+        <a routerLink="/client/invoices" routerLinkActive="active">Invoices</a>
+      </ng-container>
+
+      <div class="navbar-end">
+        <button class="theme-toggle" (click)="toggleTheme()" title="Toggle Theme">
+            🌓
+        </button>
+        <a routerLink="/profile" class="profile-link">
+          <img [src]="user.avatarUrl || 'assets/default-avatar.png'" alt="Profile" class="avatar-small">
+          <span>{{ user.fullName }}</span>
+        </a>
+        <button (click)="logout()" class="btn-logout">Logout</button>
+      </div>
+    </ng-container>
+
+    <ng-template #loginLinks>
+      <div class="navbar-end">
+        <button class="theme-toggle" (click)="toggleTheme()" title="Toggle Theme">
+            🌓
+        </button>
+        <a routerLink="/login" routerLinkActive="active">Login</a>
+        <a routerLink="/signup" routerLinkActive="active" class="btn-signup">Sign Up</a>
+      </div>
+    </ng-template>
+  </div>
+</nav>

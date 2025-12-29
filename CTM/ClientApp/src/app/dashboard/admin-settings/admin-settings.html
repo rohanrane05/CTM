@@ -1,0 +1,58 @@
+<div class="admin-portal">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-container">
+        <div class="logo-square"></div>
+        <span class="logo-text">CQM Global Portal</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item" routerLink="/admin-dashboard">
+        <i class="fas fa-th-large"></i>
+        <span>Dashboard</span>
+      </a>
+      <a class="nav-item" routerLink="/admin/queries">
+        <i class="fas fa-list"></i>
+        <span>Queries</span>
+      </a>
+      <a class="nav-item" routerLink="/admin/employees">
+        <i class="fas fa-users"></i>
+        <span>Employees</span>
+      </a>
+      <a class="nav-item" routerLink="/admin/clients">
+        <i class="fas fa-briefcase"></i>
+        <span>Clients</span>
+      </a>
+      <a class="nav-item active" routerLink="/admin/settings">
+        <i class="fas fa-cog"></i>
+        <span>Settings</span>
+      </a>
+      <a class="nav-item" routerLink="/profile">
+        <i class="fas fa-user"></i>
+        <span>Profile</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <a class="nav-item" (click)="authService.logout()">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Log Out</span>
+      </a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="top-header">
+      <div class="header-left">
+        <h1>Settings</h1>
+      </div>
+    </header>
+
+    <div class="dashboard-content">
+      <div class="settings-card">
+        <h2>System Settings</h2>
+        <p>Settings page coming soon...</p>
+      </div>
+    </div>
+  </main>
+</div>
+

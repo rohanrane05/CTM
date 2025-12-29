@@ -1,0 +1,86 @@
+<div class="client-portal">
+  <!-- Left Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-square"></div>
+        <span>CQM</span>
+      </div>
+      <p class="logo-subtitle">Client Portal</p>
+    </div>
+    
+    <nav class="sidebar-nav">
+      <a class="nav-item" routerLink="/client-dashboard">
+        <i class="fas fa-th-large"></i>
+        <span>Dashboard</span>
+      </a>
+      <a class="nav-item" routerLink="/client-dashboard">
+        <i class="fas fa-file-alt"></i>
+        <span>My Queries</span>
+      </a>
+      <a class="nav-item" routerLink="/client/knowledge-base">
+        <i class="fas fa-book"></i>
+        <span>Knowledge Base</span>
+      </a>
+      <a class="nav-item active" routerLink="/client/invoices">
+        <i class="fas fa-receipt"></i>
+        <span>Invoices</span>
+      </a>
+    </nav>
+    
+    <div class="sidebar-footer">
+      <a class="nav-item" routerLink="/profile">
+        <i class="fas fa-user"></i>
+        <span>Profile</span>
+      </a>
+      <a class="nav-item" (click)="authService.logout()">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Log Out</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="header-left">
+        <div class="breadcrumbs">
+          <span>Home</span>
+          <i class="fas fa-chevron-right"></i>
+          <span>Invoices</span>
+        </div>
+      </div>
+      <div class="header-center">
+        <div class="search-bar">
+          <i class="fas fa-search"></i>
+          <input type="text" placeholder="Search invoices...">
+        </div>
+      </div>
+      <div class="header-right" *ngIf="user$ | async as user">
+        <button class="btn-notification">
+          <i class="fas fa-bell"></i>
+        </button>
+        <div class="user-info">
+          <div class="user-name">{{ user.fullName || 'User' }}</div>
+          <div class="user-badge">Client</div>
+        </div>
+        <div class="user-avatar">{{ (user.fullName ? user.fullName.charAt(0) : 'U') }}</div>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <div class="dashboard-content">
+      <div class="page-header">
+        <div class="page-title-section">
+          <h1>Invoices</h1>
+          <p>View and download your invoices.</p>
+        </div>
+      </div>
+
+      <div class="table-section">
+        <p>Invoices content coming soon...</p>
+      </div>
+    </div>
+  </main>
+</div>

@@ -1,0 +1,241 @@
+<div class="client-portal">
+  <!-- Left Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-square"></div>
+        <span>CQM</span>
+      </div>
+      <p class="logo-subtitle">Client Portal</p>
+    </div>
+    
+    <nav class="sidebar-nav">
+      <a class="nav-item active" routerLink="/client-dashboard">
+        <i class="fas fa-th-large"></i>
+        <span>Dashboard</span>
+      </a>
+      <a class="nav-item" routerLink="/client-dashboard">
+        <i class="fas fa-file-alt"></i>
+        <span>My Queries</span>
+      </a>
+      <a class="nav-item" routerLink="/client/knowledge-base">
+        <i class="fas fa-book"></i>
+        <span>Knowledge Base</span>
+      </a>
+      <a class="nav-item" routerLink="/client/invoices">
+        <i class="fas fa-receipt"></i>
+        <span>Invoices</span>
+      </a>
+    </nav>
+    
+    <div class="sidebar-footer">
+      <a class="nav-item" routerLink="/profile">
+        <i class="fas fa-user"></i>
+        <span>Profile</span>
+      </a>
+      <a class="nav-item" (click)="logout()">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Log Out</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="header-left">
+        <div class="breadcrumbs">
+          <span>Home</span>
+          <i class="fas fa-chevron-right"></i>
+          <span>My Queries</span>
+        </div>
+      </div>
+      <div class="header-center">
+        <div class="search-bar">
+          <i class="fas fa-search"></i>
+          <input type="text" placeholder="Q Global search...">
+        </div>
+      </div>
+      <div class="header-right" *ngIf="user$ | async as user">
+        <button class="theme-toggle" (click)="toggleTheme()" title="Toggle Theme">
+          <i class="fas fa-adjust"></i>
+        </button>
+        <button class="btn-notification">
+          <i class="fas fa-bell"></i>
+        </button>
+        <div class="user-info">
+          <div class="user-name">{{ user.fullName || 'User' }}</div>
+          <div class="user-badge">Premium Client</div>
+        </div>
+        <div class="user-avatar">{{ (user.fullName ? user.fullName.charAt(0) : 'U') }}</div>
+      </div>
+    </header>
+
+    <!-- Dashboard Content -->
+    <div class="dashboard-content">
+      <!-- Page Header -->
+      <div class="page-header">
+        <div class="page-title-section">
+          <h1>My Queries</h1>
+          <p>Manage and track your support tickets and requests.</p>
+        </div>
+        <button class="btn-submit-query" (click)="toggleCreateForm()">
+          <i class="fas fa-plus"></i>
+          Submit New Query
+        </button>
+      </div>
+
+      <!-- Statistics Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon folder">
+            <i class="fas fa-folder"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value">{{ tickets.length }}</div>
+            <div class="stat-label">Total Queries</div>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-icon in-progress">
+            <i class="fas fa-calendar-alt"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value">{{ inProgressCount }}</div>
+            <div class="stat-label">In Progress</div>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-icon resolved">
+            <i class="fas fa-check-circle"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value">{{ resolvedCount }}</div>
+            <div class="stat-label">Resolved</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search and Filter Section -->
+      <div class="search-filter-section">
+        <div class="search-filter-row">
+          <div class="search-bar-large">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="Q Search by Token ID, Subject..." [(ngModel)]="searchQuery">
+          </div>
+          <select class="filter-dropdown" [(ngModel)]="statusFilter">
+            <option value="">Status</option>
+            <option value="Open">Open</option>
+            <option value="InProgress">In Progress</option>
+            <option value="Resolved">Resolved</option>
+            <option value="Closed">Closed</option>
+          </select>
+          <select class="filter-dropdown">
+            <option value="">Date Range</option>
+            <option value="today">Today</option>
+            <option value="week">This Week</option>
+            <option value="month">This Month</option>
+          </select>
+        </div>
+        <button class="btn-more-filters">
+          <i class="fas fa-filter"></i>
+          More Filters
+        </button>
+      </div>
+
+      <!-- Queries Table -->
+      <div class="table-section">
+        <table class="queries-table">
+          <thead>
+            <tr>
+              <th>TOKEN ID</th>
+              <th>SUBJECT</th>
+              <th>CATEGORY</th>
+              <th>DATE SUBMITTED</th>
+              <th>LAST UPDATE</th>
+              <th>STATUS</th>
+              <th>ACTION</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let ticket of filteredTickets">
+              <td class="token-id" (click)="viewTicket(ticket)">{{ ticket.tokenId || '#' + ticket.id }}</td>
+              <td class="subject">{{ ticket.subject }}</td>
+              <td class="category">{{ ticket.category || 'General' }}</td>
+              <td class="date-submitted">{{ formatDate(ticket.createdAt) }}</td>
+              <td class="last-update">{{ getTimeAgo(ticket.updatedAt || ticket.createdAt) }}</td>
+              <td>
+                <span class="status-badge" [ngClass]="getStatusClass(ticket.status)">
+                  {{ ticket.status || 'Open' }}
+                </span>
+              </td>
+              <td>
+                <button class="action-menu" (click)="viewTicket(ticket)">
+                  <i class="fas fa-ellipsis-v"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        
+        <div class="empty-state" *ngIf="filteredTickets.length === 0">
+          <p>No queries found. Create one to get started!</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Create Query Modal -->
+<div class="modal-overlay" *ngIf="showCreateForm" (click)="toggleCreateForm()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Submit New Query</h2>
+      <button class="modal-close" (click)="toggleCreateForm()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form (ngSubmit)="createTicket()">
+        <div class="form-group">
+          <label>Subject *</label>
+          <input type="text" [(ngModel)]="newTicket.subject" name="subject" required>
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select [(ngModel)]="newTicket.category" name="category">
+            <option value="Technical Support">Technical Support</option>
+            <option value="Billing">Billing</option>
+            <option value="Development">Development</option>
+            <option value="Security">Security</option>
+            <option value="Product Feedback">Product Feedback</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Priority</label>
+          <select [(ngModel)]="newTicket.priority" name="priority">
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Description *</label>
+          <textarea rows="5" [(ngModel)]="newTicket.description" name="description" required></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" (click)="toggleCreateForm()">Cancel</button>
+          <button type="submit" class="btn-submit">Submit Query</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<app-ticket-detail-modal 
+  [ticket]="selectedTicket" 
+  (close)="closeTicketDetail()">
+</app-ticket-detail-modal>
